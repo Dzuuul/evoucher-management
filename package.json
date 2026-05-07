@@ -1,0 +1,41 @@
+{
+  "name": "example-with-prisma",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsbarcode": "^3.11.4",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.7.0",
+    "@types/uuid": "^10.0.0",
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.14",
+    "tailwindcss": "^4.2.4",
+    "tsx": "^4.21.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.12.1",
+    "@solidjs/router": "^0.15.0",
+    "@solidjs/start": "^2.0.0-alpha.2",
+    "@solidjs/vite-plugin-nitro-2": "^0.1.0",
+    "bcryptjs": "^3.0.3",
+    "jsbarcode": "^3.12.3",
+    "jsonwebtoken": "^9.0.3",
+    "prisma": "^5.12.1",
+    "solid-js": "^1.9.5",
+    "uuid": "^14.0.0",
+    "vinxi": "^0.5.11",
+    "vite": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    font-family: 'Montserrat', sans-serif;
+    gap: 16px;
+  }
+
+  /* Demo input */
+  .demo-bar {
+    background: #fff;
+    width: 380px;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .demo-bar label { font-size: 11px; font-weight: 700; color: #555; white-space: nowrap; }
+  .demo-bar input {
+    flex: 1;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: monospace;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .demo-bar input:focus { border-color: #6B3FA0; }
+  .demo-bar button {
+    background: #6B3FA0;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .demo-bar button:hover { background: #5a3388; }
+
+  /* Voucher */
+  .voucher {
+    background: #fff;
+    width: 380px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  .header { text-align: center; padding: 24px 20px 10px; }
+  .header h1 { font-size: 22px; font-weight: 800; color: #111; }
+  .header p { font-size: 11px; color: #888; margin-top: 3px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .logo-wrap { display: flex; justify-content: center; padding: 18px 0 14px; }
+  .logo-wrap img { width: 160px; height: 160px; object-fit: contain; border-radius: 50%; }
+  #logo-fallback {
+    display: none; width: 160px; height: 160px;
+    background: #6B3FA0; border-radius: 50%;
+    align-items: center; justify-content: center; flex-direction: column;
+  }
+  #logo-fallback span:first-child { color:#fff; font-size:32px; font-weight:800; line-height:1; }
+  #logo-fallback span:last-child  { color:#fff; font-size:28px; font-style:italic; font-family:Georgia,serif; line-height:1; }
+
+  .info-row { display: flex; justify-content: center; gap: 60px; padding: 10px 20px 16px; text-align: center; }
+  .info-item label { display: block; font-size: 11px; font-weight: 700; color: #222; }
+  .info-item span  { display: block; font-size: 15px; font-weight: 800; color: #111; margin-top: 2px; }
+
+  .scan-section { text-align: center; padding: 0 20px 6px; }
+  .scan-label { font-size: 12px; font-weight: 700; color: #111; letter-spacing: 1px; margin-bottom: 8px; }
+  .barcode-wrap { display: flex; justify-content: center; margin-bottom: 4px; overflow: hidden; }
+  .barcode-wrap svg { max-width: 340px; }
+  .barcode-number { font-size: 12px; font-weight: 600; color: #111; letter-spacing: 2px; margin-bottom: 12px; font-family: monospace; }
+
+  .tnc-box { background: #e8e8e8; padding: 14px 16px 18px; }
+  .tnc-title { font-size: 12px; font-weight: 800; color: #111; text-align: center; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .tnc-subtitle { font-size: 11px; font-weight: 700; color: #111; margin-bottom: 8px; }
+  .tnc-list { font-size: 11px; color: #222; line-height: 1.65; }
+  .tnc-list p { margin-bottom: 4px; }
+
+  .footer-bar { background: #4a4a4a; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-bar .icon   { color: #ccc; font-size: 18px; }
+  .footer-bar .url    { font-size: 13px; color: #eee; font-weight: 500; }
+  .footer-bar .reload { color: #ccc; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Demo: ganti kode voucher -->
+<div class="demo-bar">
+  <label>Kode Voucher:</label>
+  <input type="text" id="voucherInput" value="6012147428649E" maxlength="30" />
+  <button onclick="updateBarcode()">Generate</button>
+</div>
+
+<div class="voucher">
+  <!-- Header -->
+  <div class="header">
+    <h1>Term and Condition</h1>
+    <p>T&C VOUCHER KLG GIFT VOUCHER</p>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <img id="chatimeLogo" alt="Chatime Logo" />
+    <div id="logo-fallback">
+      <span>Cha</span>
+      <span>time</span>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="info-row">
+    <div class="info-item">
+      <label>EXP. Date</label>
+      <span>23-Sep-2026</span>
+    </div>
+    <div class="info-item">
+      <label>AMOUNT</label>
+      <span>Rp 30,000</span>
+    </div>
+  </div>
+
+  <!-- Barcode -->
+  <div class="scan-section">
+    <div class="scan-label">SCAN TO USE</div>
+    <div class="barcode-wrap">
+      <svg id="barcode"></svg>
+    </div>
+    <div class="barcode-number" id="barcodeText">6012147428649E</div>
+  </div>
+
+  <!-- T&C -->
+  <div class="tnc-box">
+    <div class="tnc-title">TERMS & CONDITION</div>
+    <div class="tnc-subtitle">T&C VOUCHER KLG GIFT VOUCHER</div>
+    <div class="tnc-list">
+      <p>1. KLG Gift Voucher berlaku setiap hari termasuk weekend dan hari libur nasional</p>
+      <p>2. KLG Gift Voucher dapat digunakan di seluruh offline store retail Kawan Lama Group, diantaranya : AZKO, Informa, Toys Kingdom, Pet Kingdom, Selma, Ataru, Eye Soul, THYS, dan Pendopo.</p>
+      <p>3. KLG Gift Voucher dapat digunakan di seluruh F&B Kawan Lama Group mulai dari Chatime, Chatime Atealier, CUPBOP, Gindaco, Go! Go! CURRY - Genki no Minamoto.</p>
+      <p>4. KLG Gift Voucher berlaku tanpa minimum transaksi</p>
+      <p>5. KLG Gift Voucher dapat digabungkan dengan voucher lainnya dalam 1 (satu) transaksi pembelian yang sama.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-bar">
+    <span class="icon">⊟</span>
+    <span class="url">klgvoucher.klgsys.com</span>
+    <span class="reload">↺</span>
+  </div>
+</div>
+
+<script>
+  // Load logo Chatime
+  const img = document.getElementById('chatimeLogo');
+  const sources = [
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Chatime_logo.svg/512px-Chatime_logo.svg.png',
+    'https://upload.wikimedia.org/wikipedia/en/thumb/8/8d/Chatime_logo.svg/512px-Chatime_logo.svg.png',
+  ];
+  let idx = 0;
+  function tryNextLogo() {
+    if (idx < sources.length) {
+      img.src = sources[idx++];
+    } else {
+      img.style.display = 'none';
+      document.getElementById('logo-fallback').style.display = 'flex';
+    }
+  }
+  img.onerror = tryNextLogo;
+  tryNextLogo();
+
+  // Generate barcode dari kode voucher
+  function updateBarcode() {
+    const code = document.getElementById('voucherInput').value.trim();
+    if (!code) return;
+
+    try {
+      JsBarcode("#barcode", code, {
+        format: "CODE128",
+        width: 2,
+        height: 72,
+        displayValue: false,   // kita tampilkan manual di bawah
+        margin: 0,
+        background: "#ffffff",
+        lineColor: "#000000",
+      });
+      document.getElementById('barcodeText').textContent = code;
+    } catch(e) {
+      alert('Kode tidak valid untuk format CODE128: ' + e.message);
+    }
+  }
+
+  // Function to get code from URL (path, hash, or query)
+  function getCodeFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('code')) return urlParams.get('code');
+
+    // Try hash
+    if (window.location.hash) return window.location.hash.substring(1);
+
+    // Try pathname (last segment)
+    const pathSegments = window.location.pathname.split('/').filter(s => s && !s.includes('.html'));
+    if (pathSegments.length > 0) return pathSegments[pathSegments.length - 1];
+
+    return null;
+  }
+
+  // Initialize with code from URL if present
+  const codeFromUrl = getCodeFromURL();
+  if (codeFromUrl) {
+    document.getElementById('voucherInput').value = codeFromUrl;
+  }
+
+  // Initial generate
+  updateBarcode();
+
+  // Auto-generate saat input berubah (realtime)
+  document.getElementById('voucherInput').addEventListener('input', updateBarcode);
+</script>
+</body>
+</html>
